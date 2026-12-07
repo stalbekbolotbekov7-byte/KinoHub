@@ -1,0 +1,556 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KinoHub — Мир кино</title>
+
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+
+<style>
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    background: #101016;
+    color: white;
+    font-family: Arial, sans-serif;
+    padding-bottom: 85px;
+}
+
+header {
+    padding: 24px 18px 15px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.logo {
+    font-size: 27px;
+    font-weight: 900;
+    letter-spacing: -1px;
+}
+
+.logo span {
+    color: #a855f7;
+}
+
+.profile {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: #292036;
+    display: grid;
+    place-items: center;
+    font-size: 20px;
+}
+
+.welcome {
+    padding: 15px 18px;
+}
+
+.welcome h1 {
+    font-size: 26px;
+    margin-bottom: 7px;
+}
+
+.welcome p {
+    color: #9995a5;
+    font-size: 14px;
+}
+
+.search {
+    margin: 15px 18px 25px;
+}
+
+.search input {
+    width: 100%;
+    padding: 16px;
+    border: 1px solid #302a3b;
+    background: #1b1922;
+    color: white;
+    border-radius: 13px;
+    outline: none;
+    font-size: 15px;
+}
+
+.search input:focus {
+    border-color: #a855f7;
+}
+
+.section {
+    padding: 0 18px;
+    margin-bottom: 27px;
+}
+
+.section-title {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 15px;
+}
+
+.section-title h2 {
+    font-size: 19px;
+}
+
+.section-title span {
+    color: #a855f7;
+    font-size: 13px;
+}
+
+.categories {
+    display: flex;
+    gap: 9px;
+    overflow-x: auto;
+    padding-bottom: 5px;
+}
+
+.categories button {
+    white-space: nowrap;
+    border: 1px solid #34303d;
+    background: #1c1924;
+    color: #ccc;
+    padding: 10px 16px;
+    border-radius: 20px;
+}
+
+.categories button.active {
+    background: #8b35d0;
+    border-color: #8b35d0;
+    color: white;
+}
+
+.movies {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px 12px;
+}
+
+.movie {
+    min-width: 0;
+    cursor: pointer;
+}
+
+.poster {
+    height: 205px;
+    border-radius: 13px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 12px;
+    overflow: hidden;
+    background: linear-gradient(145deg, #48246d, #151525);
+    position: relative;
+}
+
+.movie:nth-child(3n+2) .poster {
+    background: linear-gradient(145deg, #9a3e36, #261a32);
+}
+
+.movie:nth-child(3n) .poster {
+    background: linear-gradient(145deg, #1d6371, #161b35);
+}
+
+.poster .emoji {
+    font-size: 48px;
+    text-align: center;
+    margin-top: 35px;
+}
+
+.poster .year {
+    font-size: 12px;
+    color: #ddd;
+}
+
+.rating {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    background: #15131dcc;
+    padding: 6px 8px;
+    border-radius: 7px;
+    font-size: 12px;
+}
+
+.movie h3 {
+    font-size: 15px;
+    margin-top: 10px;
+    margin-bottom: 5px;
+}
+
+.movie p {
+    font-size: 12px;
+    color: #9995a5;
+}
+
+.favorite {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    background: #15131dcc;
+    border: none;
+    border-radius: 50%;
+    width: 30px;
+    height: 30px;
+    color: white;
+    font-size: 17px;
+    z-index: 1;
+}
+
+.empty {
+    color: #aaa;
+    font-size: 14px;
+    grid-column: 1 / -1;
+    padding: 20px 0;
+    text-align: center;
+}
+
+nav {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: #191720;
+    border-top: 1px solid #302a3b;
+    display: flex;
+    justify-content: space-around;
+    padding: 12px 5px calc(12px + env(safe-area-inset-bottom));
+    z-index: 10;
+}
+
+nav button {
+    border: none;
+    background: none;
+    color: #898492;
+    font-size: 12px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+}
+
+nav button span {
+    font-size: 20px;
+}
+
+nav button.active {
+    color: #bb78ff;
+}
+
+.details {
+    display: none;
+    padding: 20px;
+}
+
+.details button {
+    border: none;
+    padding: 12px 18px;
+    background: #8b35d0;
+    color: white;
+    border-radius: 10px;
+    margin-top: 20px;
+}
+
+.details h2 {
+    margin: 15px 0;
+}
+
+.details p {
+    color: #bbb;
+    line-height: 1.6;
+}
+
+</style>
+</head>
+
+<body>
+
+<header>
+    <div class="logo">KINO<span>HUB</span></div>
+    <div class="profile">👤</div>
+</header>
+
+<main id="homePage">
+
+    <section class="welcome">
+        <h1>Мир кино 🍿</h1>
+        <p>Найди свой следующий любимый фильм</p>
+    </section>
+
+    <div class="search">
+        <input id="searchInput"
+        type="search"
+        placeholder="🔎 Найти фильм или сериал...">
+    </div>
+
+    <section class="section">
+        <div class="section-title">
+            <h2>Жанры</h2>
+        </div>
+
+        <div class="categories">
+            <button class="active" data-genre="Все">Все</button>
+            <button data-genre="Боевик">Боевики</button>
+            <button data-genre="Комедия">Комедии</button>
+            <button data-genre="Фантастика">Фантастика</button>
+            <button data-genre="Драма">Драмы</button>
+        </div>
+    </section>
+
+    <section class="section">
+        <div class="section-title">
+            <h2 id="listTitle">🔥 Популярные фильмы</h2>
+            <span id="movieCount"></span>
+        </div>
+
+        <div class="movies" id="movieList"></div>
+    </section>
+
+</main>
+
+<section class="details" id="detailsPage">
+    <button onclick="showHome()">← Назад</button>
+    <div id="detailsContent"></div>
+</section>
+
+<nav>
+    <button class="active" onclick="showTab('home',this)">
+        <span>🏠</span>Главная
+    </button>
+    <button onclick="focusSearch()">
+        <span>🔎</span>Поиск
+    </button>
+    <button onclick="showTab('favorites',this)">
+        <span>❤️</span>Избранное
+    </button>
+    <button onclick="showTab('profile',this)">
+        <span>👤</span>Профиль
+    </button>
+</nav>
+
+<script>
+const tg = window.Telegram?.WebApp;
+tg?.ready();
+tg?.expand();
+
+const movies = [
+    {
+        id: 1,
+        name: "Интерстеллар",
+        year: 2014,
+        genre: "Фантастика",
+        rating: "8.7",
+        emoji: "🚀",
+        description: "Команда исследователей отправляется в путешествие через космос, чтобы найти новый дом для человечества."
+    },
+    {
+        id: 2,
+        name: "Начало",
+        year: 2010,
+        genre: "Боевик",
+        rating: "8.8",
+        emoji: "🌃",
+        description: "История о мире снов, где можно проникать в подсознание других людей."
+    },
+    {
+        id: 3,
+        name: "Зелёная миля",
+        year: 1999,
+        genre: "Драма",
+        rating: "9.1",
+        emoji: "✨",
+        description: "Трогательная история о необычном заключённом и людях, которых он встречает."
+    },
+    {
+        id: 4,
+        name: "Маска",
+        year: 1994,
+        genre: "Комедия",
+        rating: "8.0",
+        emoji: "🎭",
+        description: "Обычный человек находит волшебную маску, которая меняет его жизнь."
+    },
+    {
+        id: 5,
+        name: "Матрица",
+        year: 1999,
+        genre: "Фантастика",
+        rating: "8.7",
+        emoji: "💻",
+        description: "Человек узнаёт, что привычный мир не является тем, чем кажется."
+    },
+    {
+        id: 6,
+        name: "Гладиатор",
+        year: 2000,
+        genre: "Боевик",
+        rating: "8.5",
+        emoji: "⚔️",
+        description: "История римского полководца, который становится гладиатором."
+    }
+];
+
+let selectedGenre = "Все";
+let currentTab = "home";
+let favorites = JSON.parse(
+    localStorage.getItem("kinoFavorites") || "[]"
+);
+
+function renderMovies() {
+    const query = document.getElementById("searchInput")
+        .value.toLowerCase();
+
+    let filtered = movies.filter(movie => {
+        const matchesSearch = movie.name.toLowerCase()
+            .includes(query);
+
+        const matchesGenre = selectedGenre === "Все" ||
+            movie.genre === selectedGenre;
+
+        const matchesTab = currentTab !== "favorites" ||
+            favorites.includes(movie.id);
+
+        return matchesSearch && matchesGenre && matchesTab;
+    });
+
+    const list = document.getElementById("movieList");
+
+    document.getElementById("movieCount").textContent =
+        filtered.length + " фильмов";
+
+    list.innerHTML = "";
+
+    if (filtered.length === 0) {
+        list.innerHTML = '<div class="empty">Фильмы не найдены 😔</div>';
+        return;
+    }
+
+    filtered.forEach(movie => {
+        const isFavorite = favorites.includes(movie.id);
+
+        const card = document.createElement("div");
+        card.className = "movie";
+
+        card.innerHTML = `
+            <div class="poster">
+                <button class="favorite" aria-label="Избранное">
+                    ${isFavorite ? "❤️" : "♡"}
+                </button>
+                <div class="rating">⭐ ${movie.rating}</div>
+                <div class="emoji">${movie.emoji}</div>
+                <div class="year">${movie.year}</div>
+            </div>
+            <h3></h3>
+            <p>${movie.genre}</p>
+        `;
+
+        card.querySelector("h3").textContent = movie.name;
+
+        card.querySelector(".favorite").onclick = (event) => {
+            event.stopPropagation();
+            toggleFavorite(movie.id);
+        };
+
+        card.onclick = () => openDetails(movie.id);
+
+        list.appendChild(card);
+    });
+}
+
+function toggleFavorite(id) {
+    if (favorites.includes(id)) {
+        favorites = favorites.filter(item => item !== id);
+    } else {
+        favorites.push(id);
+    }
+
+    localStorage.setItem("kinoFavorites",
+        JSON.stringify(favorites));
+
+    renderMovies();
+}
+
+function openDetails(id) {
+    const movie = movies.find(item => item.id === id);
+
+    document.getElementById("homePage").style.display = "none";
+    document.getElementById("detailsPage").style.display = "block";
+
+    document.getElementById("detailsContent").innerHTML = `
+        <div class="poster" style="height:280px;margin-top:20px">
+            <div class="emoji" style="font-size:85px">${movie.emoji}</div>
+            <div>${movie.year} · ${movie.genre}</div>
+        </div>
+        <h2></h2>
+        <p>⭐ Рейтинг: ${movie.rating}/10</p>
+        <p style="margin-top:15px"></p>
+        <button onclick="toggleFavorite(${movie.id});openDetails(${movie.id})">
+            ${favorites.includes(movie.id) ?
+                "Убрать из избранного" : "❤️ В избранное"}
+        </button>
+    `;
+
+    document.querySelector("#detailsContent h2").textContent = movie.name;
+    document.querySelector("#detailsContent p:last-of-type")
+        .textContent = movie.description;
+}
+
+function showHome() {
+    document.getElementById("detailsPage").style.display = "none";
+    document.getElementById("homePage").style.display = "block";
+    renderMovies();
+}
+
+function showTab(tab, button) {
+    if (tab === "profile") {
+        alert("Профиль добавим в следующем этапе!");
+        return;
+    }
+
+    currentTab = tab;
+    document.getElementById("homePage").style.display = "block";
+    document.getElementById("detailsPage").style.display = "none";
+
+    document.querySelectorAll("nav button")
+        .forEach(item => item.classList.remove("active"));
+
+    button.classList.add("active");
+
+    document.getElementById("listTitle").textContent =
+        tab === "favorites" ? "❤️ Избранное" : "🔥 Популярные фильмы";
+
+    renderMovies();
+}
+
+function focusSearch() {
+    currentTab = "home";
+    showHome();
+    document.getElementById("searchInput").focus();
+}
+
+document.getElementById("searchInput")
+    .addEventListener("input", renderMovies);
+
+document.querySelectorAll(".categories button")
+    .forEach(button => {
+        button.addEventListener("click", () => {
+            selectedGenre = button.dataset.genre;
+
+            document.querySelectorAll(".categories button")
+                .forEach(item => item.classList.remove("active"));
+
+            button.classList.add("active");
+            renderMovies();
+        });
+    });
+
+renderMovies();
+</script>
+
+</body>
+</html>
